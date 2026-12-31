@@ -13,7 +13,7 @@ window.addEventListener('scroll',track,{passive:true});track();
 if(project.paperURL){
   const link=$('#paper-link'),area=$('#availability');
   link.href=project.paperURL;
-  link.target='_blank';
+  link.target='_self';
   link.rel='noopener';
   const paper=link.cloneNode(true);
   paper.removeAttribute('id');
