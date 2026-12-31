@@ -30,7 +30,7 @@ if(project.paperURL){
     bib.className=link.className;
     bib.download='Gungnir.bib';
     bib.textContent='BibTeX';
-    const entry='@misc{lei'+year+'gungnir,\n  title = {{'+document.title+'}},\n  author = {Lei, Zhongxiang and Liu, Jinyan and Li, Xue song},\n  year = {'+year+'},\n  eprint = {'+id+'},\n  archivePrefix = {arXiv},\n  url = {'+project.paperURL+'}\n}\n';
+    const entry='@misc{lei'+year+'gungnir,\n  title = {{One Trajectory, Whole-Body Control}},\n  author = {Lei, Zhongxiang and Liu, Jinyan and Li, Xuesong},\n  year = {'+year+'},\n  eprint = {'+id+'},\n  archivePrefix = {arXiv},\n  primaryClass = {cs.RO},\n  doi = {10.48550/arXiv.'+id+'},\n  url = {'+project.paperURL+'}\n}\n';
     bib.href='data:text/plain;charset=utf-8,'+encodeURIComponent(entry);
     area.append(' ',pdf,' ',bib);
   }
