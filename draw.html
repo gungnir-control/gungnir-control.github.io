@@ -15,18 +15,18 @@
 <main inert>
 <header><div><div class="label">MuJoCo Live &nbsp; / &nbsp; G1</div>
 <h1 data-zh="你画，G1 跟着写。">Draw with G1.</h1></div>
-<div class="mode"><button id="live" data-zh="实时跟随" aria-pressed="true">Live follow</button><button id="batch" data-zh="先画再写" aria-pressed="false">Draw first</button></div></header>
+<div class="modes"><div class="mode"><button id="live" data-zh="实时跟随" aria-pressed="true">Live follow</button><button id="batch" data-zh="先画再写" aria-pressed="false">Draw first</button></div>
+<button id="help" aria-label="Help" aria-haspopup="dialog">?</button></div></header>
+<dialog id="guide"><form method="dialog"><button data-zh="关闭">Close</button></form>
+<h2 data-zh="画板说明">Drawing guide</h2><div id="instructions"></div></dialog>
 <p id="hint"></p>
 <div class="stage">
 <section class="input">
+<div class="tabs"><button id="sketch" aria-pressed="true" data-zh="画板">Draw</button><button id="adjust" aria-pressed="false" data-zh="负重与推力">Load &amp; push</button></div>
 <h2><i></i><span data-zh="你的轨迹">Your path</span><small>2.00 × 1.00 m</small></h2>
-<div class="pad"><canvas id="pad" width="1600" height="800"></canvas><span id="prompt" data-zh="用鼠标或手指在这里画">Draw here with a mouse or finger</span></div>
+<div class="fit"><div class="pad"><canvas id="pad" width="1600" height="800"></canvas><span id="prompt" data-zh="用鼠标或手指在这里画">Draw here with a mouse or finger</span></div></div>
 <div class="tools"><button id="circle" data-zh="试画圆环">Circle</button><button id="eight" data-zh="画 ∞">Figure 8</button><button id="clear" data-zh="清空">Clear</button><button id="go" disabled>Replay</button></div>
-</section>
-<section class="output">
-<h2><i></i><span data-zh="G1 实测右腕轨迹">Measured right wrist</span><small id="clock"></small></h2>
-<div class="scene"><canvas id="robot" width="1200" height="920"></canvas><canvas id="paths" width="1200" height="920"></canvas></div>
-<div class="force-panel">
+<div class="force-panel" id="forces">
 <div class="payload-heading">
 <label for="payload" data-zh="右腕负重">Wrist payload</label>
 <label for="payload-max"><span data-zh="上限">Max</span>
@@ -48,6 +48,10 @@
 <button id="liftoff" disabled><span aria-hidden="true">⚠</span> <span data-zh="一键起飞">Launch G1</span></button>
 <button id="reset" data-zh="复位">Reset</button></div>
 <div id="push-info" data-zh="随机水平推力 · 躯干 · 160 ms">Random horizontal push · Torso · 160 ms</div></div>
+</section>
+<section class="output">
+<h2><i></i><span data-zh="G1 实测右腕轨迹">Measured right wrist</span><small id="clock"></small></h2>
+<div class="fit"><div class="scene"><canvas id="robot" width="1200" height="920"></canvas><canvas id="paths" width="1200" height="920"></canvas></div></div>
 <div id="recovery" hidden role="status"><div><strong data-zh="哎呀，扶我起来好不好？( •́ ᴗ •̀ )">Oops! A little help getting up? ( •́ ᴗ •̀ )</strong><br><span data-zh="支持自主恢复的模型将在后续版本上线。">A model with autonomous recovery is coming in a future release.</span></div><button id="stand" data-zh="扶我起来">Help me up</button></div>
 <div class="readout"><span id="status" role="status"></span><span id="error"></span></div>
 </section>

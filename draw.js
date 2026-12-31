@@ -2,6 +2,20 @@
  zh=new URLSearchParams(location.search).get('lang')==='zh';
  document.documentElement.lang=zh?'zh-CN':'en';
  if(zh)$$('[data-zh]').forEach(el=>el.textContent=el.dataset.zh);
+ const input=$('.input');
+ function showForces(open){
+  input.classList.toggle('adjusting',open);
+  $('#adjust').setAttribute('aria-pressed',open);
+  $('#sketch').setAttribute('aria-pressed',!open);
+ }
+ $('#adjust').onclick=()=>showForces(true);
+ $('#sketch').onclick=()=>showForces(false);
+ $('#help').setAttribute('aria-label',tr('Drawing guide','画板说明'));
+ $('#guide').append($('footer'));
+ $('#help').onclick=()=>{
+  $('#instructions').textContent=$('#hint').textContent;
+  $('#guide').showModal();
+ };
  const pad=$('#pad'),pen=pad.getContext('2d'),ink=$('#paths').getContext('2d');
  const status=$('#status'),go=$('#go');
  const push=$('#push'),info=$('#push-info'),defaultInfo=info.textContent;
