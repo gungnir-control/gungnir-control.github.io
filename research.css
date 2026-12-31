@@ -104,3 +104,26 @@ html:lang(zh) .paper-title{max-width:24em}
 .hardware .kicker::before,.hardware .kicker::after{content:"";width:32px;height:1px;background:currentColor}
 .hardware h2{font-size:clamp(28px,5vw,60px);line-height:1.25}
 html:lang(zh) .hardware h2{font-size:clamp(25px,4.4vw,54px)}
+
+.bar .actions{gap:10px;flex-shrink:0}
+@media(min-width:821px) and (max-width:1110px){
+  .bar .pill.small{padding:0 10px}
+  .bar #paper-link svg{display:none}
+  .bar .actions{gap:6px}
+}
+@media(min-width:821px) and (max-width:990px){
+  .bar{width:96%}
+  .bar .brand img{display:none}
+  .bar #nav{gap:8px;font-size:12px}
+}
+@media(max-width:500px){
+  .bar{width:95%}
+  .bar .actions{gap:5px}
+  .bar .pill.small{padding:0 9px}
+  .bar #paper-link svg{display:none}
+}
+@media(max-width:385px){
+  .bar .brand img{display:none}
+  .bar .pill.small{padding:0 7px;font-size:12px}
+  .bar .actions{gap:4px}
+}
