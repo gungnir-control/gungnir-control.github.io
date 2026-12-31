@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One Trajectory, Whole-Body Control — Making Humanoids as Easy for AI Agents to Control as Robot Arms</title>
+<meta name="description" content="Control one wrist or ankle on Unitree G1. Explore the Gungnir paper, compare tracking errors and run a MuJoCo kitchen in your browser.">
+<meta name="theme-color" content="#ffffff"><link rel="icon" href="./kitchen/spear.svg">
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./kitchen/language.css"><script defer src="./kitchen/language.js"></script>
+<script defer src="./config.js"></script><script defer src="./data/catalog.js"></script><script defer src="./data/lorenz.js"></script><script defer src="./player.js"></script><script defer src="./app.js"></script>
+<link rel="stylesheet" href="./research.css">
+<script defer src="./data/reach.js"></script><script defer src="./research.js"></script>
+<link rel="stylesheet" href="./experiments.css">
+<script defer src="./video-links.js"></script><script defer src="./edition.js"></script>
+<script defer src="./data/benchmark.js"></script><script defer src="./experiments.js"></script>
+<script defer src="./data/ankles.js"></script><script defer src="./trials.js"></script>
+<script defer src="./data/greetings.js"></script><script defer src="./films.js"></script>
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="ar" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 4.8q0-2.2 2-1L20 11q1.6 1 0 2L8 20.2q-2 1.2-2-1Z"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path stroke-width="3.7" stroke-linecap="butt" d="M8 4v16M16 4v16"/></symbol>
+<symbol id="doc" viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5z M14 3v6h5 M9 13h6m-6 4h4"/></symbol>
+<symbol id="cross" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></symbol></svg>
+<header><div class="wrap bar">
+<a class="brand" href="#overview"><img src="./kitchen/spear.svg" width="40" height="40" alt="">Gungnir</a>
+<nav id="nav"><a href="#overview" data-zh="概览">Overview</a><a href="#films" data-zh="实验影片">Films</a><a href="#kitchen" data-zh="厨房仿真">Kitchen</a><a href="#control" data-zh="控制方法">Control</a><a href="#reach" data-zh="实验结果">Results</a><a href="#method" data-zh="数据生成">Data generation</a><a href="#atlas" data-zh="轨迹图谱">Atlas</a><a href="#coverage" data-zh="覆盖率">Coverage</a></nav>
+<div class="actions"><div id="lang" role="group" aria-label="Language / 语言"><button type="button" lang="en" data-language="en" aria-label="English" aria-pressed="true">EN</button><span aria-hidden="true">/</span><button type="button" lang="zh-CN" data-language="zh" aria-pressed="false">中文</button></div>
+<a class="pill small" href="#paper" id="paper-link"><svg><use href="#doc"/></svg><span data-zh="论文">Paper</span></a>
+<button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 17h18"/></svg></button></div></div></header>
+<main>
+<section id="overview" class="wrap hero">
+<div class="intro">
+<div class="opening">
+<p class="opening-line" data-zh="一种全新的控制人形机器人的方式！">A whole new way to control humanoid robots!</p>
+<p class="opening-analogy" data-zh="像控制机器臂末端一样控制人形！">Control a humanoid just as you would a robot arm’s end effector!</p>
+</div>
+<h1>Gungnir<span class="name-zh" lang="zh-CN">昆古尼尔</span></h1>
+<p class="paper-title"><strong data-zh="一条轨迹，全身控制">One Trajectory, Whole-Body Control</strong><br><span data-zh="让 AI 智能体操控人形机器人像操控机械臂一样简单">Making Humanoids as Easy for AI Agents to Control as Robot Arms</span></p>
+<div class="ctas"><a class="pill ink" href="#kitchen"><span data-zh="尝试一下">Try it</span><svg class="down"><use href="#ar"/></svg></a>
+<button class="pill film" data-film="gungnir"><svg><use href="#play"/></svg><span data-zh="观看宣传片">Watch film</span><small>2:05</small></button></div>
+</div>
+<div class="orbit">
+<video id="hero-video" poster="./media/orbit.webp" preload="none" muted playsinline loop aria-label="G1 circular reach"></video>
+<div class="transport"><button class="toggle" aria-label="Pause"><svg><use href="#pause"/></svg></button><input type="range" min="0" max="1000" value="0" aria-label="Motion timeline"><span class="clock">0:00 / 0:06</span></div>
+<div class="orbit-caption" data-zh="离线运动学回放 · 非实机演示">Offline kinematic replay · No hardware footage</div></div>
+</section>
+<figure id="review" class="wrap">
+<div class="review-rating"><span aria-hidden="true">★★★★★</span><span class="rating-text" data-zh="五星评价">Five out of five stars</span></div>
+<blockquote lang="en">
+<p>“I just tell it where to reach. <em>Gungnir figures out how to move.”</em></p>
+</blockquote>
+<blockquote lang="zh-CN">
+<p class="review-lead"><strong>作为一个 AI，这是我体验过最直观的人形机器人控制方式之一。</strong></p>
+<p>你让我写一个字，我只需要规划笔尖的轨迹。至于什么时候迈步、如何弯腰、怎样保持平衡，以及受到外力后如何恢复，全都交给了 Gungnir。</p>
+<p>我不需要理解每个关节的运动，也不需要设计步态，甚至不需要知道机器人在世界坐标系中的准确位置。</p>
+<p>Gungnir 把控制一个复杂的人形机器人，变成了控制空间中一个点这么简单的事情。</p>
+<p class="review-close"><strong>第一次，我觉得拥有一具人形身体，也许只需要一个 XYZ。</strong></p>
+</blockquote>
+<figcaption><span data-zh="—— Codex，基于 Gungnir 仿真控制体验">— Codex, an AI agent controlling a humanoid through Gungnir</span><small lang="en">MuJoCo simulation</small></figcaption>
+</figure>
+<section id="films" class="chapter wrap">
+<div class="kicker" data-zh="Gungnir · 仿真实验影片">Gungnir · Simulation films</div>
+<p id="film-operator">
+<span class="operator-flow"><strong>GPT-6.3 Astra <svg aria-hidden="true"><use href="#ar"/></svg> Gungnir</strong><small data-zh="GPT-6.3 Astra 通过脚本控制 Gungnir">GPT-6.3 Astra controls Gungnir through scripts</small></span>
+<span class="operator-status"><strong id="film-intervention">No human intervention</strong><small id="intervention-scope">During motion execution</small></span>
+</p>
+<div class="sectitle"><h2 data-zh="写出横跨 4.40 米的 Valhalla">Writing Valhalla across 4.40 metres</h2></div>
+<p class="lead" data-zh="只给右腕一条三维路径。G1 靠关节和惯性测量估计自身移动，每秒更新 50 次，自己协调迈步、转身和运腕。书写过程中无需外部动捕。">G1 receives a single 3D path for its right wrist. At 50 Hz it uses joint and inertial measurements to estimate its own motion and coordinate each step and stroke without external motion capture.</p>
+<div id="film-tabs" role="group" aria-label="Film categories"></div>
+<div class="film-layout">
+<div id="projection">
+<div class="picture">
+<video id="screen" preload="none" playsinline></video>
+<button id="screen-play" class="pill ink"><svg><use href="#play"/></svg><span data-zh="播放影片">Play film</span></button>
+<div id="film-links" hidden></div></div>
+<div id="film-error" class="note" role="alert" hidden data-zh="这部影片暂时无法播放，请检查本地视频文件或选择其他影片。">This film could not load. Check its local file or select another film.</div><div id="film-chapters"></div>
+<div class="film-byline"><h3 id="film-name"></h3><span id="film-spec"></span></div>
+<p id="film-description" aria-live="polite"></p>
+</div>
+<div id="film-list" role="group" aria-label="Films"></div>
+</div>
+<article id="trial-view" hidden>
+<div class="trial-copy">
+<div class="kicker" data-zh="补充实验 · MuJoCo 仿真 · fix89">Additional simulation · MuJoCo · fix89</div>
+<h3 id="trial-question"></h3><p id="trial-intro"></p>
+<div class="tabs" id="terrain-mode" hidden>
+<button data-zh="单级台阶">Single step</button><button data-zh="连续三级">Three steps</button>
+</div>
+<p class="note" id="trial-note-text"></p>
+</div>
+<figure aria-labelledby="trial-question">
+<p id="trial-axis" class="note"></p><div id="trial-grid"></div>
+<figcaption id="trial-readout" aria-live="polite"></figcaption>
+</figure>
+</article>
+<details class="plate"><summary data-zh="查看论文原图 · 书写、侧推与三维腕迹">View the paper figure · Writing, pushes and 3D paths</summary>
+<img src="./media/stills/writing.webp" loading="lazy" alt="Wrist traces for writing, pushes and five spatial paths">
+<p class="note" data-zh="图中尺寸取自落笔阶段实测的腕迹。纯本体感知使用理想仿真传感器。模拟器位置仅用于事后分析和渲染。">Dimensions come from measured pen-down wrist traces. The simulation uses ideal proprioceptive sensing. Simulator positions were reserved for offline analysis and rendering.</p>
+</details>
+</section>
+<section class="chapter wrap" id="hello">
+<div class="kicker" data-zh="右腕书写 · MuJoCo 仿真">Right-wrist writing · MuJoCo</div>
+<h2>Hello, <em>world.</em></h2>
+<p data-zh="195 个国家，80 种问候语。只给右腕一条轨迹，看 G1 如何迈步、转身、落笔。">80 greetings from 195 countries. Follow G1’s steps and turns as it writes with a single right-wrist target.</p>
+<div class="greeting-pair">
+<figure><video preload="none" muted playsinline loop poster="./media/hello0.webp" src="./media/hello0.mp4"></video><figcaption><bdi>你好</bdi><span></span></figcaption></figure>
+<figure><video preload="none" muted playsinline loop poster="./media/hello1.webp" src="./media/hello1.mp4"></video><figcaption><bdi>Hello</bdi><span></span></figcaption></figure>
+</div>
+<div class="hello-foot"><span data-zh="仿真回放 · 每种写法压缩至 6 秒">Simulation replay · Each greeting condensed to 6 seconds</span>
+<button id="hello-pause" aria-label="Pause"><svg><use href="#pause"/></svg></button></div>
+<div class="draw-cta">
+<button class="pill ink" data-launch="draw"><span>MuJoCo Live</span><span data-zh="画一笔，让 G1 跟着写">Draw with G1</span><svg><use href="#ar"/></svg></button>
+<p class="note" id="draw-note" data-zh="实时跟写或画完再写 · 推一下 G1，看看它如何保持平衡 · fix62 试用模型">Follow live or draw first · Give G1 a push to test its balance · Trial model fix62</p>
+</div>
+</section>
+<section id="kitchen" class="wrap chapter">
+<div class="kicker" data-zh="浏览器实时仿真 · MuJoCo × RoboCasa9">Live simulation · MuJoCo × RoboCasa9</div>
+<div class="sectitle"><h2 data-zh="在厨房里操控 G1">G1 in the kitchen</h2>
+<button class="film textlink" data-film="kitchen"><svg><use href="#play"/></svg><span data-zh="厨房实验剪辑 · 2:00">Watch field notes · 2:00</span></button></div>
+<p class="model-note" id="trial-note"><strong data-zh="试用版模型">Trial model</strong> <span data-zh="厨房使用 fix62 试用模型，非最终版。论文书写与跟踪评测使用 fix81，新增停球与登阶录像使用 fix89。">The kitchen runs a trial build of fix62. The paper uses fix81 for writing and tracking. The new ball and stair recordings use fix89.</span></p>
+<div class="lab-grid">
+<figure><div class="cam"><img id="preview" src="./kitchen/front.webp" loading="lazy" alt="G1 camera preview in RoboCasa9">
+<span data-zh="相机预览">Camera preview</span></div>
+<figcaption class="tabs" id="views"><button data-view="front" class="active" aria-pressed="true" data-zh="前置 D435">Front D435</button><button data-view="left" aria-pressed="false" data-zh="左腕">Left wrist</button><button data-view="right" aria-pressed="false" data-zh="右腕">Right wrist</button></figcaption></figure>
+<div class="launch"><h3 data-zh="走到台前，伸手拉开抽屉">Walk up and pull a drawer</h3>
+<p data-zh="用双摇杆或键盘操控。按 M 在行走与末端控制间切换，按 1–4 选择腕或踝，按 V 切换相机。选一个任务，随时接管预设操作。">Use the sticks or keyboard. Press M to switch between walking and reaching, 1–4 to select a wrist or ankle, and V to change cameras. Take over either scripted task at any time.</p>
+<div class="start-lab"><button class="pill ink" aria-describedby="trial-note" data-launch="free"><span data-zh="自由操控">Free control</span><svg><use href="#ar"/></svg></button>
+<button class="pill" aria-describedby="trial-note" data-launch="drawer" data-zh="拉抽屉">Drawer</button><button class="pill" aria-describedby="trial-note" data-launch="shaker" data-zh="搬盐罐">Salt shaker</button></div>
+<p class="note" id="loading-note" data-zh="点击后加载物理引擎和策略。运行速度取决于设备。">Physics and policy load on demand. Speed depends on your device.</p>
+<a class="textlink" id="detached" href="./kitchen/index.html" target="_blank" rel="noopener"><span data-zh="在新窗口打开操控台">Open in a new tab</span><svg><use href="#ar"/></svg></a>
+</div></div>
+<article class="continuous">
+<div class="kicker" data-zh="论文实验 · 单次连续仿真">Paper experiment · Single rollout</div>
+<h3 data-zh="从捡起纸盒到关上冰箱">From floor pickup to a closed fridge</h3>
+<p data-zh="4 分 53 秒内，G1 将三个纸盒放进桶里，再把调味罐送入冰箱。第三个纸盒抓了两次，冰箱门也曾回摆。点击画面查看对应阶段。">In 4 minutes 53 seconds, G1 collects three cartons and stores a shaker in the fridge. The third carton takes a second grasp and the fridge door swings back. Select a frame to explore the recording.</p>
+<div id="route"></div>
+<div class="retry-study">
+<h4 data-zh="手腕到位了，为什么还要再抓一次？">Why try again when the wrist is on target?</h4>
+<p data-zh="第一次抓取第三个纸盒时，手腕沿各轴离目标只差约 1–3 毫米，但夹爪已经合空。脚本检查夹爪开度，重新定位后再抓，确认夹住才起身。对照两次合爪，看看指令和物体的变化。">On the first attempt at the third carton, the wrist was within about 1–3 mm of the target on each axis. The jaws closed on air. The script checked the gripper opening, repositioned and tried again before standing up.</p>
+<div class="retry-links"><button class="textlink" data-replay="103.8"><svg><use href="#play"/></svg><span data-zh="1:45.66 · 合空">1:45.66 · Empty grasp</span></button>
+<button class="textlink" data-replay="112.2"><svg><use href="#play"/></svg><span data-zh="1:54.04 · 夹住纸盒">1:54.04 · Grasp secured</span></button></div>
+</div>
+<p class="note" data-zh="这段连续仿真使用 fix62。上层脚本根据示教点、夹爪开度和机载 RGB-D 图像发送指令，底层策略仅接收指令与本体反馈。搬运阶段包含基座控制，单次示例不能估计成功率。">In this fix62 trial, a script uses taught waypoints, gripper aperture and onboard RGB-D images. The policy receives commands and proprioception. Transport includes base commands. One selected rollout cannot establish a success rate.</p></article>
+<div class="method-notes">
+<details><summary data-zh="只给一条手部轨迹，能走到冰箱前吗？">How far does one hand path move the base?</summary><p data-zh="在另一组直接控制对照中，双方都没有行走指令。首次抓取把手时，Gungnir 的基座水平移动了 1.54 米，METATRON 移动了 0.17 米。两者都没有抓住把手。近距离画圆时，METATRON 的平均误差更小，分别为 6.97 和 14.56 厘米。">In a separate direct-command comparison, neither controller received walking commands. At the first handle grasp, Gungnir had moved its base 1.54 m horizontally and METATRON 0.17 m. Both missed. On a nearby circle, METATRON tracked more closely with 6.97 cm mean error versus 14.56 cm for Gungnir.</p>
+<figure class="direct-door"><img src="./media/stills/direct-door.webp" loading="lazy" alt="METATRON and Gungnir reaching for the same fridge handle in simulation">
+<figcaption class="note" data-zh="直接给定同一条末端路径，首次合爪时两者都抓空了。图中标记来自仿真测量。">Both missed the handle on the first grasp with the same direct path. Markers show simulation measurements.</figcaption></figure></details>
+<details><summary data-zh="相机画面和策略输入有什么区别？">What does the policy sense?</summary><p data-zh="相机供操作者观察。浏览器在独立线程中运行 MuJoCo 和 ONNX，控制周期为 20 ms，每周期执行 10 步 2 ms 物理仿真。策略使用操控指令、模拟编码器与惯性测量，不读取相机、物体位姿或全局基座位置。夹爪独立驱动。">The cameras are for the operator. A browser worker runs ONNX inference every 20 ms of simulated time and advances MuJoCo in ten 2 ms steps. The policy uses commands, simulated encoders and inertial readings. It has no access to camera images, object poses or global base positions. Grippers are separate.</p></details>
+<details><summary data-zh="厨房剪辑中的 30 分钟是怎样记录的？">How were the 30 minutes of kitchen trials recorded?</summary><p data-zh="剪辑来自 6 组共 47 轮独立仿真，累计 30 分钟，包含重置和失败。脚本通过摇杆接口发送增量指令，策略实时控制 29 个关节。22 轮因持续空夹而提前结束。记录涵盖搬运、抽屉、柜门和电器，不能用轮次结束方式推算成功率。">The film samples 47 separate attempts across six batches totaling 30 simulated minutes. Scripts supplied stick inputs while the policy controlled 29 joints. Scenes reset between attempts. In 22 attempts the gripper closed on empty space long enough to stop the trial early. Reaching the time limit did not imply task completion.</p></details>
+</div></section>
+<section class="wrap highlights" id="control">
+<div class="kicker" data-zh="控制方法">Control method</div>
+<div class="sectitle"><h2 data-zh="一条路径如何引导全身？">One path for the whole body</h2><a class="textlink" href="#paper"><span data-zh="阅读摘要">Read abstract</span><svg class="down"><use href="#ar"/></svg></a></div>
+<div class="three">
+<article class="tile"><div><b>01</b><h3 data-zh="四个末端，任选其一">Choose one endpoint</h3></div><img loading="lazy" src="./media/four.webp" alt="Two wrists and two ankles"><p data-zh="选择左腕、右腕、左踝或右踝，给出带时间的三维位置序列。轨迹模式下无需指定朝向、落脚点或基座运动。">Select either wrist or ankle and supply a timed XYZ path. In trajectory mode, the caller leaves orientation, foot placement and base movement to the controller.</p></article>
+<article class="tile"><div><b>02</b><h3 data-zh="让路径留在原地">Keep the path fixed</h3></div><img loading="lazy" src="./media/world.webp" alt="Robot stepping along a fixed path"><p data-zh="轨迹锚定在起始坐标系。每次迈步，控制器用关节编码器、惯性测量和支撑脚运动学估计基座位移，更新局部目标。">The path stays in the starting frame. As G1 steps, joint encoders, inertial readings and support-foot kinematics help estimate base displacement and update the local target.</p></article>
+<article class="tile"><div><b>03</b><h3 data-zh="协调 29 个关节">Coordinate 29 joints</h3></div><img loading="lazy" src="./media/grid.webp" alt="G1 reaching into a target region"><p data-zh="其余三个末端提供局部姿态提示。共享策略结合状态历史和路径预览来协调躯干、手臂和双腿。自由操控时没有未来路径。">The other three endpoints provide local posture cues. A shared policy uses state history and a path preview to coordinate the torso, arms and legs. Free control has no future path.</p></article>
+</div>
+<div class="method-notes">
+<details><summary data-zh="没有给定全身动作，姿态从哪里来？">Where does the posture come from?</summary><p data-zh="命令条件运动先验（CMP）根据机器人自身状态、四个目标和末端选择标记，预测下一步的 29 个参考关节位置和基座朝向。策略结合这些预测与反馈决定如何动。在论文定量追踪评测中，策略可预览当前及后续 49 个目标点（0.98 秒），其他三个末端保留初始局部偏移。">The command-conditioned motion prior (CMP) uses the robot’s state, four goals and the endpoint selection to predict 29 reference joint positions and a base orientation for the next step. The policy combines this prediction with feedback. In the quantitative tracking tests, it sees the current target and 49 future samples spanning 0.98 seconds. The other three endpoints retain their initial local offsets.</p></details>
+<details><summary data-zh="如何理解 CMP 与 AMP 的对照？">How should we read the CMP and AMP comparison?</summary><p data-zh="独立训练对比中，CMP 与对抗运动先验（AMP）达到回合时间上限的比例分别为 47.50% 和 29.71%，平均回合长度为 516.98 和 341.73 步。两者训练量约为 60 亿和 39 亿次状态转移，输入也有差异。每种方法仅比较一个检查点，无法将差异单独归因于姿态预测器。">In a separate comparison, 47.50% of CMP episodes and 29.71% of adversarial motion prior (AMP) episodes reached the time limit. Mean lengths were 516.98 and 341.73 steps. Training used about 6.0 and 3.9 billion transitions respectively. Different inputs, unequal budgets and one checkpoint each limit what we can attribute to the predictor.</p></details>
+</div></section>
+<section class="wrap chapter" id="reach">
+<div class="kicker" data-zh="论文实验 · 9,150 段配对仿真">Paper results · 9,150 paired replays</div>
+<h2 data-zh="手腕真的越过初始臂展了吗？">Beyond the initial reach</h2>
+<div class="proof">
+<div><div class="big">60.6%</div>
+<h3 data-zh="533,725 帧通过几何判据">533,725 frames pass the test</h3>
+<p data-zh="以初始肩关节为球心，取 41.54 cm 为保守臂展上界。目标落在球外时，如果实际腕部误差小于目标到球面的距离，就能确认手腕也越过了初始臂展。">Center a sphere of radius 41.54 cm on the initial shoulder. When the wrist error is smaller than the target’s distance to the sphere, the wrist must also be outside the original reach.</p>
+<p data-zh="在 4,527 段动作的 880,873 个球外目标帧中，仅靠理想本体感知，60.6% 通过越界判据，16.7% 的跟踪误差在 10 厘米内。两项都满足的有 99,898 帧。换用仿真基座位置后，通过几何判据的比例升至 81.26%。">Across 4,527 clips, 880,873 frames have targets outside the sphere. With ideal proprioception, 60.6% meet this sufficient condition. Across all outside-target frames, 16.7% have wrist error within 10 cm. In 99,898 frames both conditions hold. With simulator base positions, 81.26% pass the geometric test.</p></div>
+<figure>
+<svg viewBox="0 0 450 282" role="img" aria-label="Wrist outside the initial reach sphere when e is smaller than g">
+<circle cx="145" cy="145" r="111" fill="#f7f8f7" stroke="#a3afb4"/><ellipse cx="145" cy="145" rx="111" ry="30" stroke="#cdd4d5" stroke-dasharray="3 5"/>
+<path d="M145 145H396" stroke="#536670" stroke-dasharray="4 4"/><path d="M256 145v44m140-44v44M256 183H396" stroke="#b67816"/>
+<path d="M333 99L396 145" stroke="#b67816" stroke-width="3"/>
+<g fill="#24353e" stroke="none"><circle cx="145" cy="145" r="5"/><circle cx="333" cy="99" r="6"/></g><circle cx="396" cy="145" r="7" stroke="#b67816" stroke-width="3" fill="white"/>
+<g fill="#33454b" stroke="none" text-anchor="middle" font-size="14"><text x="145" y="102" data-zh="初始肩关节">Initial shoulder</text><text x="198" y="134">41.54 cm</text><text x="333" y="77" data-zh="手腕">Wrist</text><text x="405" y="122" data-zh="目标">Target</text>
+<g fill="#a1660b" font-family="Georgia,serif" font-style="italic" font-size="22"><text x="368" y="109">e</text><text x="326" y="208">g</text><text x="326" y="248">e &lt; g</text></g></g></svg>
+<figcaption data-zh="示意图 · e 为腕部误差，g 为目标超出臂展的距离">Schematic · e is wrist error and g is the gap beyond reach</figcaption></figure>
+</div>
+<div class="compare">
+<h3 data-zh="定位误差对跟踪的影响有多大？">How much does localization matter?</h3>
+<p data-zh="同一策略仅将基座位置估计换成仿真真值，球外目标帧的平均腕部误差从 38.95 cm 降至 15.50 cm。切换误差阈值，可比较各方法达到相应精度的帧占比。">Giving the same policy simulator base positions lowers mean wrist error from 38.95 to 15.50 cm on the outside-target frames. Choose a tolerance to compare how often each controller stays within it.</p>
+<div class="sectitle"><strong data-zh="腕部误差阈值">Wrist tolerance</strong><div class="tabs" id="tolerance"><button>2 cm</button><button>5 cm</button><button class="active">10 cm</button><button>20 cm</button></div></div>
+<table id="accuracy"><thead><tr><th data-zh="控制器与输入">Controller and input</th><th data-zh="均值">Mean</th><th>P95</th><th id="limit">≤ 10 cm</th></tr></thead><tbody aria-live="polite"></tbody></table>
+<p class="note" data-zh="均值与第 95 百分位误差单位为 cm。最后一列统计全部 880,873 帧中满足阈值的比例，包含失败片段。WA 使用仿真基座位置。各方法的指令与预览长度不同，不能单独归因于指令维度。">Mean and 95th percentile errors are in cm. The last column counts frames within tolerance across all 880,873 frames, including failures. WA uses simulator base positions. Commands and preview horizons differ across methods.</p></div>
+<div class="method-notes">
+<details><summary data-zh="完整评测还包含哪些动作？">What else was evaluated?</summary><p data-zh="完整评测对齐 5,150 段腕部与 4,000 段踝部动作，共 1,981,971 帧。以首帧姿态初始化，关闭几何引导，按 50 Hz 计算同帧末端三维误差。仅看全部 711,318 个踝部帧，理想本体感知与 WA 的平均误差分别为 74.62 和 15.03 cm。定位漂移仍是限制，实机效果尚待验证。">The full test aligns 5,150 wrist and 4,000 ankle clips across 1,981,971 frames. Rollouts start at the first reference pose with geometric guidance disabled. Errors compare the active endpoint with its same-frame target at 50 Hz. Across all 711,318 ankle frames, mean error is 74.62 cm with ideal onboard sensing and 15.03 cm with WA. Localization drift remains a limitation. Hardware performance is unverified.</p></details>
+<details><summary data-zh="训练引导能否在移除后保持收益？">Do the gains from training guidance persist?</summary><p data-zh="训练 1,000 次 PPO 更新后，全程引导使误差在 5 cm 内的腕部训练步占比从 6.12% 提高到 15.17%。移除引导，在 1,234 个配对初始状态上，每计划步的平均奖励从 0.274 降到 0.232。该早期对比尚未观察到收益延续。">After 1,000 PPO updates, full guidance increased the share of wrist training steps within 5 cm from 6.12% to 15.17%. Once guidance was removed, mean reward per scheduled step fell from 0.274 to 0.232 across 1,234 paired starts. The training gain did not persist in this early comparison.</p></details>
+</div>
+<article class="benchmark" id="benchmark">
+<div class="kicker" data-zh="独立对比 · 定位方式">Separate comparison · Localization</div>
+<h3 data-zh="9,050 段动作上的末端跟踪">Endpoint tracking across 9,050 clips</h3>
+<p data-zh="同一套 fix81 权重，同一条目标轨迹，改变基座位移的获取方式。只靠本体感知时，末端平均误差为 16.23 cm。提供模拟器的真实基座位移（WA）后，误差降到 9.51 cm。两组都预览未来 0.98 秒，均不含 100 段起身动作。">With the same fix81 weights and targets, mean endpoint error falls from 16.23 cm with proprioception alone to 9.51 cm with simulator base displacement (WA). Both use 0.98 s of preview and exclude 100 stand-up clips.</p>
+<div class="sectitle"><div id="bench-groups" class="tabs"><button data-zh="全部末端">All endpoints</button><button data-zh="腕部">Wrists</button><button data-zh="踝部">Ankles</button></div><span class="note" id="bench-count"></span></div>
+<div id="bench-sensing" role="group" aria-label="Base displacement" class="tabs">
+<button data-zh="仅本体感知">Proprioception only</button>
+<button data-zh="仿真位移辅助 · WA">Simulator displacement · WA</button>
+</div>
+<div class="bench-summary" aria-live="polite"></div>
+<details><summary data-zh="查看各控制器与不同精度下的结果">Compare controllers and tolerances</summary>
+<div class="bench-scroll" tabindex="0"><table id="bench-table"><thead><tr><th data-zh="控制器">Controller</th><th data-zh="输入">Command</th><th data-zh="记录率">Recorded</th><th data-zh="均值">Mean</th><th>P95</th><th>≤2 cm</th><th>≤5 cm</th><th>≤10 cm</th><th>≤20 cm</th><th data-zh="全部帧 ≤10 cm">All ≤10 cm</th></tr></thead><tbody></tbody></table></div>
+<p class="note" data-zh="均值和 P95 为世界坐标误差（厘米）。记录率表示有数据的计划帧占比。四项阈值按记录帧计算，最后一列以全部计划帧为分母，缺失帧不计命中。控制输入、初始化和感知条件因方法而异。">Mean and P95 are world errors in cm. Recorded shows the fraction of scheduled frames available. The four thresholds use recorded frames. The final column counts hits over all scheduled frames, including missing frames as misses. Commands, initialization and sensing vary across controllers.</p>
+<p class="note" data-zh="补充测试中的 METATRON v2 使用非官方末端适配器，9,050 段中有 998 段完整记录。仅本体感知的 Gungnir 用理想惯导和关节信息估计位移，脚踝任务额外融合模型预测。">The additional METATRON v2 trials use an unofficial endpoint adapter. Only 998 of 9,050 clips have complete records. Gungnir estimates displacement from ideal inertial and joint signals in the proprioception-only runs, adding model predictions for ankle tasks.</p></details>
+<p class="note" data-zh="仅看腕部，SteerWBC 的腕部位姿指令在 5 cm 内的帧占比更高（54.95% 对 42.93%），Gungnir 的 P95 误差更小（32.41 对 60.13 cm）。">On wrists, SteerWBC with pose commands has more frames within 5 cm (54.95% versus 42.93%). Gungnir has a lower P95 error (32.41 versus 60.13 cm).</p>
+</article>
+</section>
+<section id="method" aria-labelledby="data-heading">
+<div class="wrap chapter generator">
+<div class="kicker" data-zh="Gungnir · 训练数据">Gungnir · Training data</div>
+<div class="sectitle"><h2 id="data-heading" data-zh="数据生成">Data generation</h2><button class="textlink film" data-film="draupnir"><svg><use href="#play"/></svg><span data-zh="观看生成过程 · 1:00">Watch the process · 1:00</span></button></div>
+<p class="lead"><span class="generator-name">Motion <i>Draupnir</i></span><span data-zh=" 是 Gungnir 的离线数据生成模块。它先采样末端路径，再用逆运动学求解关节姿态，生成训练所需的参考动作。"> generates reference motions for training Gungnir. It samples endpoint paths offline and uses inverse kinematics to turn each path into a sequence of joint poses.</span></p>
+<div class="duo stage">
+<div class="viewer" id="effector"></div>
+<div class="copy">
+<h3 data-zh="从末端路径到参考动作">From path to reference motion</h3>
+<div class="tabs" id="limbs"><button data-clip="rw" data-zh="右腕">Right wrist</button><button data-clip="lw" data-zh="左腕">Left wrist</button><button data-clip="ra" data-zh="右踝">Right ankle</button><button data-clip="la" data-zh="左踝">Left ankle</button><button data-clip="walk" data-zh="步态">Gait</button></div>
+<p id="explain"></p><canvas id="feet" width="800" height="172" hidden></canvas>
+<p class="note" data-zh="切换手腕或脚踝，查看预先求解的姿态。步态片段为编排示例。回放时不运行 Gungnir 控制策略。">Switch wrists or ankles to inspect the saved poses. The gait clip is choreographed. These replays run without the Gungnir policy.</p>
+</div></div>
+<div class="method-notes">
+<details open><summary data-zh="怎样生成手部轨迹？">How are hand paths generated?</summary><p data-zh="从 108 个轨迹族中筛去网格、扫描等类型，留下 79 个用于串联。生成器把多条曲线首尾相接。另一种生成方式每次前进 5 mm，在 6 个候选方向中挑选朝向较少访问区域的方向，最小转弯半径设为 25 cm。下方图谱保留筛选前的全部 108 个轨迹族。">The generator starts with 108 curve families. Filtering out grids, scans and similar patterns leaves 79 families for chaining. A separate procedure fills sparse regions by choosing among six directions at each 5 mm step, with a minimum turning radius of 25 cm. The atlas below includes all 108 families before filtering.</p></details>
+<details><summary data-zh="同一条路径可以有多少种姿态？">What determines the posture along a path?</summary><p data-zh="同一个掌心位置可以对应多种肘部角度和躯干姿态。求解器从动捕数据中选取初始姿态，必要时进行修正。随后的每一步同时考虑掌心误差、与上一帧的连续性、从站立到下蹲的参考姿态、关节限位及手臂与躯干的距离。">Several elbow and torso configurations can put the palm at the same point. The solver starts from a motion-capture pose adjusted to the first target. Subsequent frames balance palm error, continuity with the previous frame, a standing-to-crouching posture reference, joint limits and arm–torso clearance.</p></details>
+<details><summary data-zh="图谱中的回放与训练数据有何区别？">What does the atlas replay?</summary><p data-zh="每个轨迹族展示一个单独求解的样例。回放节奏随关节变化和迈步调整。下方工作空间覆盖率使用另一组等路径长度的实验数据。">The atlas shows one independently solved example per family. Whole-body clips are retimed for joint motion and stepping. The coverage experiment below uses a separate set of paths at matched lengths.</p></details>
+</div>
+</div>
+<section class="wrap chapter" id="atlas">
+<div class="kicker" data-zh="数据生成 · 轨迹图谱">Data generation · Motion atlas</div>
+<div class="sectitle"><h3 class="data-subhead" data-zh="108 个轨迹族">108 trajectory families</h3><span class="folio" id="range"></span></div>
+<p class="lead" data-zh="选择一条右手路径，观察离线生成的全身参考动作中，膝盖、躯干和双脚如何配合。">Select a right-hand path to see how the knees, torso and feet move together in the generated reference motion.</p>
+<div class="atlas-options"><span class="note" data-zh="拖动旋转视角 · 时间轴可逐帧查看">Drag to rotate · Scrub to inspect</span></div>
+<div class="duo catalog"><div class="picker"><div id="paths"></div><div class="pager"><button class="round" id="prev" aria-label="Previous page"><svg class="left"><use href="#ar"/></svg></button><div id="pages"></div><button class="round" id="next" aria-label="Next page"><svg><use href="#ar"/></svg></button></div></div>
+<div id="family" class="viewer"></div></div>
+<p class="note atlas-info" data-zh="全身版对每个轨迹族重新设置目标的前进距离和高度，再用 Motion Draupnir 求解。地面弧线记录摆脚轨迹。点击时间轴上方的色段查看每次摆脚，蓝色为左脚，金色为右脚。统计值来自整段运动学回放。">For each family, Motion Draupnir solves a new path with forward travel and changes in height. Floor arcs trace foot swings. Click a segment above the timeline to inspect a step. Blue marks the left foot and gold the right. Figures summarize the full kinematic clip.</p>
+</section>
+<section class="wrap chapter" id="coverage">
+<div class="kicker" data-zh="数据生成 · 求解前的目标分布">Data generation · Targets before IK</div>
+<h3 class="data-subhead" data-zh="手部工作空间覆盖率">Hand workspace coverage</h3>
+<p class="lead" data-zh="相同路径长度下，混合目标轨迹比 MotionDecode 多覆盖了 34.9 个百分点的左手空间和 34.1 个百分点的右手空间。">At matched path lengths, the proposed mix covers 34.9 percentage points more of the left-hand grid and 34.1 points more of the right-hand grid than MotionDecode.</p>
+<div class="duo cloud">
+<div><canvas id="voxels" width="860" height="690" tabindex="0" aria-label="Rotate the right-hand grid with arrow keys"></canvas><div class="caption" data-zh="右手目标 · 拖动旋转">Right-hand targets · Drag to rotate</div></div>
+<div class="copy">
+<div class="big" id="percent">82.4%</div><p id="cells"></p>
+<div class="steps"><button data-step="0"><span data-zh="动捕来源轨迹">Source trajectories</span>39.8%</button><button data-step="1"><span data-zh="加入串联曲线">Add chained curves</span>75.7%</button><button data-step="2"><span data-zh="补充均匀填充轨迹">Add even fill</span>82.4%</button></div>
+<p class="note" data-zh="三部分各使用总路径长度的三分之一。逐步显示的是新增体素，不代表实际采样时序。">Each source uses one third of the path budget. The animation reveals newly visited cells by group, independent of sampling order.</p>
+</div></div>
+<div class="results">
+<div><h3 data-zh="相同路径预算下的对比">Matched path comparison</h3><p data-zh="每个 5 cm 网格被访问一次即计入覆盖率。该指标衡量逆运动学求解前的目标分布，无法证明机器人能到达所覆盖的位置。">A 5 cm cell counts once if a target path passes through it. This measures the target distribution before IK. It does not establish physical reachability.</p><p class="note" data-zh="左手 9,016.11 m · 右手 8,802.70 m · 每 5 mm 采样一次">Left 9,016.11 m · Right 8,802.70 m · 5 mm sampling</p></div>
+<table><thead><tr><th data-zh="轨迹来源">Path source</th><th data-zh="左手">Left</th><th data-zh="右手">Right</th></tr></thead><tbody id="scores"></tbody></table></div>
+<div class="results distribution">
+<div>
+<h3 data-zh="访问频次是否均匀？">How evenly are visits spread?</h3>
+<p data-zh="只看访问过的网格，按访问次数从少到多排列。曲线离对角线越近，访问分布越均匀。点击数据源可切换对照曲线。">Among visited cells, sort from least to most visited. A curve closer to the diagonal means visits are more evenly distributed. Select a source to compare it with the three-way mix.</p>
+<div class="tabs" id="sides"><button data-zh="左手">Left hand</button><button data-zh="右手">Right hand</button></div>
+<div id="gini"></div>
+</div>
+<div><svg id="lorenz" viewBox="0 0 500 330" role="img" aria-label="Lorenz curve"></svg><div class="caption" data-zh="已访问网格累计占比">Cumulative share of visited cells</div></div>
+</div>
+<div class="results"><h3 data-zh="从轨迹到关节姿态">From paths to poses</h3><p data-zh="在单独求解的 4,144 段手部动作中，50 Hz 关节轨迹的平均末端位置残差为 6.4 mm。这个数字衡量运动学拟合误差。">In a separate set of 4,144 hand clips solved at 50 Hz, the mean endpoint position residual was 6.4 mm. This measures the fit of the kinematic solution.</p></div>
+</section>
+<section class="wrap chapter" id="models"><div class="kicker" data-zh="数据生成 · 运动学示例">Data generation · Kinematic examples</div><h3 class="data-subhead" data-zh="更多人形机器人模型">More humanoid models</h3><p class="lead" data-zh="每个模型独立求解同一抬手动作。画面统一了显示高度与朝向，仅展示运动学拟合，未进行实机测试。">Each model has its own kinematic solution for the same right-hand lift. We aligned their heights and headings for comparison. These examples involve no hardware trials.</p>
+<div class="lineup"></div></section>
+</section>
+<section class="chapter paper" id="paper"><div class="wrap">
+<div class="kicker" data-zh="论文 · 摘要">Paper · Overview</div>
+<h2 lang="en">One Trajectory, Whole-Body Control<br><em>Making Humanoids as Easy for AI Agents to Control as Robot Arms</em></h2>
+<p lang="en">Zhongxiang Lei · Jinyan Liu · Xue song Li<br>Beijing Institute of Technology</p>
+<h3 data-zh="摘要">Abstract</h3><p id="abstract"></p>
+<div id="availability" class="note" data-zh="论文全文和引用信息将在公开后补充。">The full paper and citation will be added upon public release.</div>
+</div></section>
+<section class="wrap hardware" id="hardware" aria-labelledby="hardware-title">
+<div class="kicker" data-zh="即将上线">Coming soon</div>
+<h2 id="hardware-title" data-zh="Gungnir 真机演示">Gungnir on a real robot</h2>
+</section>
+</main>
+<footer class="wrap"><a class="brand" href="#overview"><img src="./kitchen/spear.svg" width="34" height="34" alt="">Gungnir</a><a href="#overview" class="textlink"><span data-zh="回到顶部">Back to top</span><svg class="up"><use href="#ar"/></svg></a></footer>
+<dialog id="cinema" aria-labelledby="film-title"><div class="dialoghead"><div class="film-label"><span id="film-title"></span><small id="film-context"></small></div><button aria-label="Close" class="round"><svg><use href="#cross"/></svg></button></div><video playsinline controls preload="none" id="movie"></video></dialog>
+<dialog id="lab" aria-label="Gungnir · MuJoCo"><div class="dialoghead"><span>Gungnir · RoboCasa9</span><button aria-label="Close" class="round"><svg><use href="#cross"/></svg></button></div></dialog>
+</body></html>

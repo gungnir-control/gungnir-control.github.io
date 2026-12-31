@@ -1,0 +1,8 @@
+// Optional public paper URL. Leave blank while the manuscript is private.
+window.project = {
+  paperURL: "",
+  abstract: [
+    "AI agents increasingly invoke manipulation skills by specifying end-effector trajectories. How much information must an agent provide to control a humanoid? For the motions we study, a single timed XYZ trajectory for one wrist or ankle suffices. The agent specifies the path in the robot's initial upright frame. The policy tracks the selected endpoint in space and uses the other three as body-relative posture cues. In proprioceptive trials, the robot estimates base displacement from joint and inertial measurements without external motion capture. The agent prescribes no gait, base motion, joint trajectories or end-effector orientation. At matched path lengths, hand paths sampled before inverse kinematics cover 83.4% and 82.4% of the 5 cm grid cells for the left and right hands, respectively. In simulation with ideal proprioception, a G1 traces inscriptions up to 4.45 m wide. Of 880,873 frames with targets beyond initial reach, 60.6% pass a fixed-shoulder test for reach extension, but only 16.7% have a wrist error of at most 10 cm. On those frames, using simulator base displacement reduces mean error from 38.95 to 15.50 cm. Tracking accuracy on hardware remains untested.",
+    "AI 智能体越来越多地通过指定末端轨迹来调用操作技能。控制人形机器人，智能体需要提供多少信息？对于本文研究的动作，只需给出一个手腕或脚踝在机器人初始直立坐标系中随时间变化的三维位置。策略在空间中跟踪选定末端，并利用其余三个末端相对身体的位置引导姿态。在本体感知实验中，机器人通过关节与惯性测量估计基座位移，无需外部动捕。智能体无需指定步态、基座运动、关节轨迹或末端朝向。在路径长度相同的条件下，逆运动学求解前采样的左右手路径分别覆盖了 83.4% 和 82.4% 的 5 厘米网格。在理想本体感知仿真中，G1 写出的文字最宽达 4.45 米。在目标超出初始臂展的 880,873 帧中，固定肩部的几何判据确认有 60.6% 的帧实现了手腕可达范围扩展，但仅有 16.7% 的帧腕部误差不超过 10 厘米。在这些球外目标帧中，使用仿真器提供的基座位移后，平均误差从 38.95 厘米降至 15.50 厘米。真机跟踪精度尚未验证。"
+  ]
+};

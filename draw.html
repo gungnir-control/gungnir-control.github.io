@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="./kitchen/spear.svg"><title>Draw with G1 · Gungnir</title>
+<link rel="stylesheet" href="./draw.css">
+<script defer src="./player.js"></script><script defer src="./data/g1.js"></script><script defer src="./draw.js"></script>
+</head><body>
+<div id="entry" role="dialog" aria-modal="true" aria-labelledby="notice-title" aria-describedby="notice-body">
+<div class="notice">
+<div class="label">Gungnir &nbsp; / &nbsp; MuJoCo Live · fix62</div>
+<h2 id="notice-title" data-zh="当前模型仅供网页端测试使用">This model is for browser testing only</h2>
+<p id="notice-body" data-zh="本页使用的模型并非论文正式汇报书写性能时所用的模型，也不代表最终版本。">The writing performance reported in the paper was measured with a different model. This trial model does not represent the final version.</p>
+<button id="enter" autofocus data-zh="按任意键或轻触此处进入">Press any key or tap here to enter</button>
+</div>
+</div>
+<main inert>
+<header><div><div class="label">MuJoCo Live &nbsp; / &nbsp; G1</div>
+<h1 data-zh="你画，G1 跟着写。">Draw with G1.</h1></div>
+<div class="mode"><button id="live" data-zh="实时跟随" aria-pressed="true">Live follow</button><button id="batch" data-zh="先画再写" aria-pressed="false">Draw first</button></div></header>
+<p id="hint"></p>
+<div class="stage">
+<section class="input">
+<h2><i></i><span data-zh="你的轨迹">Your path</span><small>2.00 × 1.00 m</small></h2>
+<div class="pad"><canvas id="pad" width="1600" height="800"></canvas><span id="prompt" data-zh="用鼠标或手指在这里画">Draw here with a mouse or finger</span></div>
+<div class="tools"><button id="circle" data-zh="试画圆环">Circle</button><button id="eight" data-zh="画 ∞">Figure 8</button><button id="clear" data-zh="清空">Clear</button><button id="go" disabled>Replay</button></div>
+</section>
+<section class="output">
+<h2><i></i><span data-zh="G1 实测右腕轨迹">Measured right wrist</span><small id="clock"></small></h2>
+<div class="scene"><canvas id="robot" width="1200" height="920"></canvas><canvas id="paths" width="1200" height="920"></canvas></div>
+<div class="force-panel">
+<div class="push-tools">
+<label for="force" data-zh="推力">Force</label>
+<input id="power" type="range" min="1" max="200" value="50" aria-label="Force slider (N)">
+<label class="newtons"><input id="force" type="number" value="50" min="1" max="200" step="any" inputmode="decimal"> N</label>
+<button id="push" disabled><span aria-hidden="true">➜</span> Push</button>
+</div>
+<div class="presets"><button data-n="25">25 N</button><button data-n="50">50 N</button><button data-n="100">100 N</button><button data-n="200">200 N</button>
+<label><input type="checkbox" id="launch"> <span data-zh="向上斜推 45°">Launch 45°</span></label>
+<button id="liftoff" disabled><span aria-hidden="true">⚠</span> <span data-zh="一键起飞">Launch G1</span></button>
+<button id="reset" data-zh="复位">Reset</button></div>
+<div id="push-info" data-zh="随机水平推力 · 躯干 · 160 ms">Random horizontal push · Torso · 160 ms</div></div>
+<div id="recovery" hidden role="status"><div><strong data-zh="哎呀，扶我起来好不好？( •́ ᴗ •̀ )">Oops! A little help getting up? ( •́ ᴗ •̀ )</strong><br><span data-zh="支持自主恢复的模型将在后续版本上线。">A model with autonomous recovery is coming in a future release.</span></div><button id="stand" data-zh="扶我起来">Help me up</button></div>
+<div class="readout"><span id="status" role="status"></span><span id="error"></span></div>
+</section>
+</div>
+<footer><strong data-zh="试用模型 · fix62">Trial model · fix62</strong>
+<span data-zh="浏览器内运行 MuJoCo 与 Gungnir。仿真基座位置用于转换目标，虚线为输入，金线为右腕实测投影。上方问候语录像使用 fix81。">MuJoCo and Gungnir run in your browser. Simulator base position is used to convert targets. Dashes show the input, gold shows measured wrist motion in front view. The greeting films use fix81.</span></footer>
+</main></body></html>

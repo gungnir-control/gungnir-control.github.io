@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gungnir · Kitchen control</title>
+<meta name="theme-color" content="#ffffff"><meta name="referrer" content="no-referrer">
+<link rel="icon" href="./spear.svg"><link rel="stylesheet" href="./desk.css">
+<link rel="stylesheet" href="./language.css"><script defer src="./language.js"></script>
+<script src="./settings.js" defer></script><script src="./desk.js" defer></script>
+</head>
+<body>
+<header><div class="row shell"><a class="brand" href="./"><img src="./spear.svg" width="42" height="42" alt="">Gungnir</a>
+<div class="row links"><a id="paper" href="../" data-cn="论文主页">Research</a><div id="lang" role="group" aria-label="Language / 语言"><button type="button" lang="en" data-language="en" aria-label="English" aria-pressed="true">EN</button><span aria-hidden="true">/</span><button type="button" lang="zh-CN" data-language="zh" aria-pressed="false">中文</button></div><button id="setup" class="conn" title="Browser simulation"><i class="led"></i><span id="status" aria-live="polite">Preview</span></button></div></div></header>
+<main class="shell">
+<section class="intro row"><div><div class="label" data-cn="全身控制　/　交互仿真">WHOLE-BODY CONTROL　/　INTERACTIVE SIMULATION</div>
+<h1 data-cn="厨房操控台">Kitchen control</h1></div>
+<div class="row launch"><label class="select"><select id="spawn" aria-label="Start position">
+<option data-cn="厨房中央">Kitchen floor</option><option data-cn="抽屉前">By the drawer</option><option data-cn="盐罐前">By the shaker</option></select></label>
+<button class="solid" id="start" aria-describedby="trial-note"><span data-cn="开始操控">Start control</span><svg viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button></div></section>
+<p class="model-note" id="trial-note"><strong data-cn="试用版模型">Trial model</strong> <span data-cn="此模型不是 Gungnir 最终版，也不是论文书写实验和轨迹跟踪评测使用的模型。">This is neither the final Gungnir model nor the model used for the paper’s writing and trajectory-tracking evaluations.</span></p>
+<div class="grid">
+<section class="visual">
+<div class="monitor" id="monitor"><canvas id="world" hidden width="1152" height="648"></canvas><img src="./front.webp" alt="RoboCasa9 onboard camera" id="feed" draggable="false">
+<div class="hud"><span id="cameraName">D435</span><span id="stamp">PREVIEW</span></div>
+<div id="notice" hidden role="status"></div>
+<button class="glass" aria-label="Fullscreen" id="full"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></button></div>
+<div class="row toolbar"><div class="row cameras" id="camera"><button data-cam="0" class="selected" data-cn="前置">Front</button><button data-cam="1" data-cn="左腕">Left wrist</button><button data-cam="2" data-cn="右腕">Right wrist</button></div>
+<div class="row util"><button id="pause" disabled title="Space" aria-label="Pause / Resume"><svg viewBox="0 0 24 24"><path id="pauseIcon" d="M8 5v14m8-14v14"/></svg></button>
+<button id="reset" disabled aria-label="Restart" title="Restart"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M4 10a8.5 8.5 0 1 1 .75 6"/></svg></button></div></div>
+<div class="telemetry row"><span>G1　/　Dex1-1</span><span id="tele">RoboCasa9　·　MuJoCo</span></div></section>
+<section class="panel">
+<div class="row heading"><h2 data-cn="自由控制">Free mode</h2><button id="help" aria-label="Keyboard guide"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 9h.1m4 0h.1m4 0h.1m4 0h.1M6 12h.1m4 0h.1m4 0h.1m4 0h.1M8 15.5h8"/></svg></button></div>
+<div class="switch row"><button id="walk" class="selected"><span data-cn="行走">Walk</span> <kbd>M</kbd></button><button id="reach" data-cn="末端">Endpoint</button></div>
+<div class="pickline row" id="pickline"><span id="focus">Body velocity</span><button id="align" title="F" data-cn="重新对齐">Realign</button></div>
+<div class="row sticks">
+<div><div class="stick" id="pad0" role="group" aria-label="Move" tabindex="0"><b></b><em></em></div><strong id="axis0">Move</strong><small>W A S D</small></div>
+<div><div class="stick" id="pad1" role="group" aria-label="Rotate and lift" tabindex="0"><b></b><em></em></div><strong id="axis1">Turn &amp; lift</strong><small id="hint1">← ↑ ↓ →</small></div>
+</div>
+<div class="row adjust"><span id="turntext">Turn</span><div class="row"><button class="step" data-dir="-1">−</button><button class="step" data-dir="1">+</button></div><button id="slow" aria-pressed="false" data-cn="精调">Precision</button></div>
+<div class="row grips"><button id="gl"><i></i><span>Left</span></button><button id="gr"><i></i><span>Right</span></button></div>
+</section>
+</div>
+<div class="note row"><p id="hint"></p><button id="watch"><svg viewBox="0 0 24 24"><path d="M7 4 20 12 7 20Z"/></svg><span data-cn="观看两段操作录像">Watch recorded tasks</span></button></div>
+<div class="practice row">
+<div><strong data-cn="试试两项厨房任务">Try a kitchen task</strong><p data-cn="从指定起点运行预设的摇杆与夹爪指令。操作摇杆或键盘即可接管。">Start from a preset pose with scripted stick and grip commands. Move a stick or use the keyboard to take over.</p></div>
+<div class="row"><button id="drawer" aria-describedby="trial-note" data-cn="拉开抽屉">Open drawer</button><button id="shaker" aria-describedby="trial-note" data-cn="搬运盐罐">Move shaker</button><button hidden id="manual" data-cn="手动接管">Take control</button></div>
+</div>
+</main>
+<dialog id="box"><div class="row"><h2 id="title"></h2><button class="x" aria-label="Close">×</button></div>
+<div id="guide"></div>
+<video id="movie" hidden playsinline controls preload="none" src="./recording.mp4"></video>
+</dialog>
+</body></html>

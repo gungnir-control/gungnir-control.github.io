@@ -1,0 +1,106 @@
+.opening p,.paper-title{text-wrap:balance}
+.opening-line{color:var(--ink);font:400 clamp(32px,4.1vw,58px)/1.06 var(--serif);letter-spacing:-.044em}
+.opening-analogy{color:#986116;font:italic clamp(21px,2vw,29px)/1.25 var(--serif);letter-spacing:-.014em;margin:16px 0 0;max-width:19em}
+.opening::after{content:"";display:block;width:42px;height:1.5px;background:#bd8530;margin:clamp(22px,2.2vw,32px) 0}
+.hero h1{font-size:clamp(32px,3.2vw,46px);line-height:1.05;letter-spacing:-.045em;margin:0 0 12px}
+.paper-title{font-size:clamp(15px,1.22vw,18px);line-height:1.5;max-width:27em}
+.name-zh{display:none}
+html:lang(zh) .name-zh{display:inline-block;vertical-align:middle;margin-left:.75em;letter-spacing:.08em;font-size:.5em;color:#636c70}
+html:lang(zh) .intro{container-type:inline-size}
+html:lang(zh) .opening-line{font-size:min(6.2cqw,36px);font-weight:500;letter-spacing:-.02em;line-height:1.4}
+html:lang(zh) .opening-analogy{font:500 min(4.8cqw,26px)/1.45 var(--serif);margin-top:11px;letter-spacing:0}
+html:lang(zh) .paper-title{max-width:24em}
+@media(max-width:660px){
+  .hero{padding-top:32px}
+  .intro{width:100%}
+  .opening-line{font-size:clamp(28px,8.3vw,43px)}
+  .opening-analogy{font-size:clamp(18px,5vw,24px);margin:12px auto 0}
+  .opening::after{margin:19px auto}
+  .hero h1{font-size:32px;margin-bottom:8px}
+  .paper-title{margin:auto;font-size:14px;max-width:24em}
+  html:lang(zh) .opening-analogy{font-size:min(5cqw,23px)}
+}
+.ctas .film small{border-color:#d3d8d9}
+.orbit-caption,.proof figcaption{font-size:12px;line-height:1.5;color:#687278;text-align:center;margin-top:11px}
+#control .kicker{margin-bottom:19px}
+#control .tile p{margin-bottom:0}
+#kitchen{padding-top:clamp(36px,4vw,66px)}
+.lab-grid,.proof{display:grid;grid-template-columns:1.38fr 1fr;gap:5%;align-items:center;margin-top:38px}
+#kitchen .lab-grid{margin-top:24px}
+.cam{position:relative;overflow:hidden;border-radius:18px;background:var(--soft)}
+.cam img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.cam span{position:absolute;top:16px;left:16px;color:white;background:#17232dc9;font:12px/1.4 "Segoe UI",sans-serif;letter-spacing:.045em;padding:5px 13px;border-radius:24px}
+#views{justify-content:center;margin:18px 0 0}
+.launch p,.proof p,.compare p{margin-top:16px}
+.start-lab{display:flex;gap:8px;flex-wrap:wrap;margin-top:24px}
+.start-lab .pill{padding:0 16px;height:43px;font-size:14px}
+#detached{font-size:14px;margin-top:16px;color:var(--gold)}
+#detached svg{transform:rotate(-45deg);width:16px}
+#kitchen [hidden]{display:none}
+#lab{width:min(98vw,1420px);max-width:100vw;height:96dvh;max-height:100dvh;overflow:hidden}
+#lab .dialoghead{height:48px;font-size:18px;border-bottom:1px solid var(--line)}
+#lab .round{width:32px;height:32px;padding:0}
+#lab iframe{display:block;border:0;width:100%;height:calc(100% - 48px)}
+.proof{grid-template-columns:1fr 1fr}
+.proof h3{font-size:clamp(23px,2.25vw,32px);margin-top:10px}
+.proof svg{display:block;width:100%;height:auto}
+.compare{margin-top:56px;padding:clamp(20px,3vw,44px);border-radius:20px;background:var(--soft)}
+.compare p{max-width:58em}
+.compare strong{font-weight:500}
+#accuracy tr{background:transparent;color:inherit;font-weight:400}
+#accuracy tbody tr:nth-child(-n+2) td:first-child{font-weight:600}
+#accuracy td:last-child{width:38%;background:linear-gradient(to right,#ccd9df var(--pct),transparent var(--pct)) right 84px center / calc(100% - 98px) 10px no-repeat}
+#accuracy tbody tr:nth-child(-n+2) td:last-child{background-image:linear-gradient(to right,#c58b34 var(--pct),transparent var(--pct))}
+@media(max-width:1080px){nav{gap:16px;font-size:13px}.lab-grid{grid-template-columns:1.2fr 1fr;gap:4%}.start-lab .pill{padding:0 12px}.compare{padding:24px}}
+@media(max-width:900px){#accuracy td:last-child{background-size:calc(100% - 86px) 9px;background-position:right 74px center}.lab-grid,.proof{grid-template-columns:1fr;gap:26px}.proof figure{max-width:510px;margin:auto;width:100%}nav{gap:11px;font-size:12px}}
+@media(max-width:660px){
+
+.orbit-caption{font-size:11px}.lab-grid,.proof{margin-top:24px}
+#lab{width:100vw;height:100dvh;border-radius:0}
+.compare{margin-top:32px;padding:20px 12px}
+.compare .sectitle{margin:20px 0 8px;gap:6px}
+#tolerance{margin:6px 0;gap:4px}
+#tolerance button,#views button{padding:7px 11px;font-size:12px}
+#accuracy th,#accuracy td{font-size:12px;padding:10px 4px}
+#accuracy td:last-child{width:24%;background-size:100% 4px;background-position:left bottom}
+#accuracy td:first-child{max-width:118px}
+.start-lab{gap:6px}.start-lab .pill{font-size:13px;padding:0 11px}
+}
+@media(max-width:360px){
+  .bar .brand{gap:4px;font-size:17px}
+  .bar .brand img{width:26px;height:26px}
+  .bar .actions{gap:5px}
+  #paper-link{padding:0 8px;gap:4px}
+}
+
+/* Data generation is a chapter of Gungnir, with the atlas and coverage below it. */
+#method .generator{padding-top:clamp(38px,5vw,78px)}
+.generator .lead{max-width:49em;text-wrap:pretty}
+.generator-name{font:1.16em var(--serif);color:var(--ink);white-space:nowrap}
+.generator .stage{margin-top:32px}
+.data-subhead{font-size:clamp(32px,3.3vw,48px);line-height:1.15}
+.replay-kind{font-size:12px;line-height:1.5;color:#8a5b18;margin:3px 0 6px}
+.film-label{display:flex;align-items:baseline;column-gap:18px;flex-wrap:wrap}
+.film-label small{font:13px/1.4 "Segoe UI","Microsoft YaHei",sans-serif;color:var(--muted)}
+#cinema .dialoghead{gap:10px;height:auto;min-height:64px;padding-block:10px}
+#cinema .round{flex-shrink:0}
+@media(min-width:821px) and (max-width:970px){
+  .bar nav{gap:10px;font-size:12px}
+  .bar .actions{gap:8px}
+  .bar .brand{gap:5px;font-size:20px}
+  .bar .pill.small{padding:0 11px}
+}
+@media(max-width:660px){
+  .generator .sectitle{gap:10px}
+  .generator .film{font-size:14px}
+  .generator .lead{margin-top:16px}
+  .generator .stage{margin-top:22px}
+  .replay-kind,.orbit-caption{font-size:11px}
+  .film-label{display:grid;gap:3px}
+  .film-label small{font-size:11px}
+}
+.hardware{padding:clamp(64px,8vw,112px) 0;text-align:center;border-bottom:1px solid var(--line)}
+.hardware .kicker{justify-content:center;margin-bottom:16px}
+.hardware .kicker::before,.hardware .kicker::after{content:"";width:32px;height:1px;background:currentColor}
+.hardware h2{font-size:clamp(28px,5vw,60px);line-height:1.25}
+html:lang(zh) .hardware h2{font-size:clamp(25px,4.4vw,54px)}

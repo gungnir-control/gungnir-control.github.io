@@ -1,0 +1,57 @@
+WEBVTT
+
+1
+00:00:01.350 --> 00:00:04.850
+Draupnir
+Every ninth night, eight rings fall.
+
+2
+00:00:06.300 --> 00:00:09.300
+Each light follows its own path.
+
+3
+00:00:09.680 --> 00:00:13.800
+Choose either wrist or ankle.
+One end effector leads. The whole body follows.
+
+4
+00:00:14.200 --> 00:00:17.480
+Human-like motion takes more than frame-by-frame IK.
+
+5
+00:00:17.550 --> 00:00:20.800
+Reference poses guide the reach as the feet alternate between stance and swing.
+
+6
+00:00:23.450 --> 00:00:26.650
+108 trajectory families
+
+7
+00:00:27.280 --> 00:00:30.000
+Each 5 cm cell visited by a right hand target counts once.
+
+8
+00:00:30.100 --> 00:00:32.570
+Chained curves bring coverage to 75.7%.
+
+9
+00:00:32.660 --> 00:00:35.860
+Even fill brings the total to 12,897 cells, or 82.4%.
+
+10
+00:00:36.170 --> 00:00:39.820
+At matched path lengths, target coverage before IK
+reaches 83.4% on the left and 82.4% on the right.
+
+11
+00:00:40.500 --> 00:00:45.500
+One continuous path
+Accelerated replay
+
+12
+00:00:55.350 --> 00:00:56.850
+One target. A world of motion.
+
+13
+00:00:57.050 --> 00:00:59.970
+One tracker. Seven humanoid models.
