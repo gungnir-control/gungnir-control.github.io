@@ -41,6 +41,12 @@ html:lang(zh) #notice-title{font:600 clamp(20px,4.4vw,27px)/1.5 "Microsoft YaHei
 
 .force-panel{border-block:1px solid #e7e7e4;margin-top:12px;padding:13px 0 10px}
 .push-tools{margin:0;gap:10px}.push-tools label{font-weight:600}
+.force-panel .payload-tools{margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid #eee}
+.payload-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;color:#596467;font:600 13px system-ui}
+#payload-max{width:76px;border:1px solid #d6dfdc;border-radius:8px;color:#126867;padding:5px 7px;background:white;font:inherit}
+#payload{flex:1;width:0;min-width:30px;accent-color:#167678}
+#mass{font-variant-numeric:tabular-nums;color:#126867;font-weight:600}
+#unload{padding:6px 10px;font-size:12px}
 #power{min-width:30px;width:0;flex:1;accent-color:#aa4d1a}
 .newtons{display:flex;align-items:center;gap:5px}
 #force{width:78px;padding:7px;border:1px solid #d5d9d7;border-radius:7px;color:#192529;font-size:15px;font-weight:600}

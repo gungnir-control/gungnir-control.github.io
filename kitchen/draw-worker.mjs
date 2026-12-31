@@ -5,9 +5,9 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 let pendingReset=false,env,revision=0,queue=[],head=0,goal,hold=0,paused=false,running=false,stroke=-1;
 // 8 ticks = 80 substeps = 160 ms. Simulate recovery even when the pen is idle.
 const pushTicks=8,recoveryTicks=65;
-let push=null,landed=0;
+let push=null,landed=0,kg=0,settle=0;
 function reset(){
- push=null;landed=0;
+ push=null;landed=settle=0;env.setPayload(kg);
  env.reset();goal=env.state().wrist;
  queue=[];head=hold=0;stroke=-1;
  postMessage({revision,...env.state(),status:'ready'});
@@ -18,13 +18,15 @@ async function run(){
  running=true;
  let next=performance.now();
  try{
-  while(pendingReset||(!paused&&(head<queue.length||hold||push||landed))){
+  while(pendingReset||(!paused&&(head<queue.length||hold||push||landed||settle))){
    if(pendingReset){
     pendingReset=false;
     const saved=queue;
     reset();queue=saved;
     continue;
    }
+   env.setPayload(kg);
+   if(settle)settle--;
    const id=revision;
    const point=queue[head];
    let ink=-1;
@@ -63,8 +65,8 @@ async function run(){
     if(state.pose[2]>1.05)active.lastAir=age;
     if(age>=pushTicks+recoveryTicks&&age-(active.lastAir||0)>50)push=null;
    }
-   const done=idle&&!push;
-   postMessage({revision,...state,ink,goal,effect,cooldown:!!push||!!landed,status:fall?'fall':force?'push':landed?'landing':state.pose[2]>1.05?'air':idle&&push?'recovery':done?(stroke<0?'ready':'done'):ink<0?'moving':'writing'});
+   const done=idle&&!push&&!settle;
+   postMessage({revision,...state,ink,goal,effect,cooldown:!!push||!!landed,status:fall?'fall':force?'push':landed?'landing':state.pose[2]>1.05?'air':idle&&(push||settle)?'recovery':done?(stroke<0?'ready':'done'):ink<0?'moving':'writing'});
    if(fall){push=null;queue=[];head=hold=0;break}
    if(done){queue=[];head=0}
    next=Math.max(next+20,performance.now()-15);
@@ -74,6 +76,12 @@ async function run(){
 }
 onmessage=({data:m})=>{
  if(m.type==='pause'){paused=m.value;if(!paused)run();return}
+ if(m.type==='payload'){
+  if(!Number.isFinite(m.kg)||m.kg<0)return;
+  kg=m.kg;
+  if(env&&!landed){settle=60;run()}
+  return;
+ }
  const liftoff=m.type==='liftoff';
  if((liftoff||m.type==='push')&&m.revision===revision&&env&&!pendingReset&&!push&&!landed){
   const angle=Math.random()*2*Math.PI;

@@ -27,6 +27,16 @@
 <h2><i></i><span data-zh="G1 实测右腕轨迹">Measured right wrist</span><small id="clock"></small></h2>
 <div class="scene"><canvas id="robot" width="1200" height="920"></canvas><canvas id="paths" width="1200" height="920"></canvas></div>
 <div class="force-panel">
+<div class="payload-heading">
+<label for="payload" data-zh="右腕负重">Wrist payload</label>
+<label for="payload-max"><span data-zh="上限">Max</span>
+<input type="number" id="payload-max" min="0.1" step="0.1" value="5" inputmode="decimal" autocomplete="off"> kg</label>
+</div>
+<div class="push-tools payload-tools">
+<input id="payload" type="range" min="0" max="5" step="0.1" value="0" autocomplete="off">
+<output id="mass" for="payload">0.0 kg</output>
+<button id="unload" data-zh="卸载">Unload</button>
+</div>
 <div class="push-tools">
 <label for="force" data-zh="推力">Force</label>
 <input id="power" type="range" min="1" max="200" value="50" aria-label="Force slider (N)">

@@ -14,7 +14,10 @@ export async function studioPhysics(loader=read){
  const decode=b=>new TextDecoder().decode(b);
  const [mj,xml,p,nets]=await Promise.all([moduleFactory(),loader('model/drawing.gz').then(unpack).then(decode),
    loader('model/config.json').then(b=>JSON.parse(decode(b))),loadNets(loader,true)]);
- const model=mj.MjModel.from_xml_string(xml.replace('<compiler ','<compiler usethread="false" '));
+ // A rigid, non-colliding 4 cm radius load centred on the tracked wrist.
+ const scene=xml.replace('<body name="right_dex1_base_link"',
+  '<body name="drawing_load"><inertial pos="0 0 0" mass="0" diaginertia="0 0 0"/></body><body name="right_dex1_base_link"');
+ const model=mj.MjModel.from_xml_string(scene.replace('<compiler ','<compiler usethread="false" '));
  const d=new mj.MjData(model);
  const q=[],v=[];
  for(let j=0;j<31;j++){
@@ -24,6 +27,19 @@ export async function studioPhysics(loader=read){
  const wrist=mj.mj_name2id(model,mj.mjtObj.mjOBJ_BODY.value,'right_wrist_yaw_link');
  const torso=mj.mj_name2id(model,mj.mjtObj.mjOBJ_BODY.value,'torso_link');
  if(torso<0||wrist<0||model.nq!==40||model.nu!==31)throw Error('Drawing scene mismatch');
+ const load=mj.mj_name2id(model,mj.mjtObj.mjOBJ_BODY.value,'drawing_load');
+ if(load<0||model.body_parentid[load]!==wrist)throw Error('Missing wrist load');
+ const scratch=new mj.MjData(model);
+ let payload=0;
+ function setPayload(kg){
+  if(!Number.isFinite(kg)||kg<0||kg===payload)return;
+  model.body_mass[load]=kg;
+  model.body_inertia.fill(.4*kg*.04**2,3*load,3*load+3);
+  // Recompute model constants without resetting the live pose or policy history.
+  mj.mj_setConst(model,scratch);
+  mj.mj_forward(model,d);
+  payload=kg;
+ }
  let policy;
  function reset(){
   mj.mj_resetData(model,d);
@@ -33,7 +49,7 @@ export async function studioPhysics(loader=read){
   policy=new DrawingPolicy(p,nets);
  }
  function state(){
-  return {pose:[...d.qpos.slice(0,7),...q.slice(0,29).map(i=>d.qpos[i])],
+  return {payload,pose:[...d.qpos.slice(0,7),...q.slice(0,29).map(i=>d.qpos[i])],
    torso:Array.from(d.xipos.slice(3*torso,3*torso+3)),
    wrist:Array.from(d.xpos.slice(wrist*3,wrist*3+3)),tick:policy.tick};
  }
@@ -57,5 +73,5 @@ export async function studioPhysics(loader=read){
   return state();
  }
  reset();
- return {step,state,reset};
+ return {step,state,reset,setPayload};
 }

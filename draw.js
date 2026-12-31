@@ -6,6 +6,29 @@
  const status=$('#status'),go=$('#go');
  const push=$('#push'),info=$('#push-info'),defaultInfo=info.textContent;
  const force=$('#force'),power=$('#power'),launch=$('#launch');
+ const payload=$('#payload');
+ function changePayload(){
+  const kg=payload.valueAsNumber;
+  $('#mass').value=kg.toFixed(1)+' kg';
+  $('#unload').disabled=!kg;
+  worker?.postMessage({type:'payload',kg});
+ }
+ const limit=$('#payload-max');
+ function applyLimit(){
+  const n=limit.valueAsNumber;
+  if(!Number.isFinite(n)||n<.1||!limit.validity.valid){
+   limit.value=payload.max;
+   return;
+  }
+  const old=payload.valueAsNumber;
+  payload.max=String(n);
+  payload.value=String(Math.min(old,n));
+  if(old!==payload.valueAsNumber)changePayload();
+ }
+ limit.onchange=applyLimit;
+ limit.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();limit.blur()}};
+ payload.oninput=changePayload;
+ $('#unload').onclick=()=>{payload.value=0;changePayload()};
  const strength=()=>force.valueAsNumber;
  const mag=n=>n.toLocaleString('en-US',{maximumSignificantDigits:8})+' N';
  function updateForce(){
@@ -122,6 +145,15 @@
   pose.parts[34].x=state.wrist;
   render(pose,[0,1,0,0,0,-1,1,0,0],[state.pose[0],center,baseZ+413.1/scale],scale,0);
   toastDot(ink,...project(state.wrist[1],state.wrist[2]),12);
+  if(state.payload){
+   const [x,y]=project(state.wrist[1],state.wrist[2]);
+   const cx=Math.max(82,Math.min(1118,x+(x<600?-113:113))),cy=Math.max(38,y-68);
+   ink.save();
+   line(ink,[[x,y-14],[cx,cy]],'#126867',4);
+   ink.fillStyle='#126867';ink.beginPath();ink.roundRect(cx-74,cy-28,148,56,20);ink.fill();
+   ink.fillStyle='white';ink.font='600 34px sans-serif';ink.textAlign='center';
+   ink.fillText(state.payload.toFixed(1)+' kg',cx,cy+11,136);ink.restore();
+  }
   forceOverlay(state);
   $('#clock').textContent=(state.tick/50).toFixed(2)+' s';
   $('#error').textContent=samples?tr('Mean 3D error ','平均三维误差 ')+(distance*100/samples).toFixed(1)+' cm':'';
@@ -189,6 +221,7 @@
   if(!render)throw Error('WebGL 2 required');
   worker=new Worker('./kitchen/draw-worker.mjs',{type:'module'});
  }catch(e){status.textContent=e.message;return}
+ changePayload();
  worker.onerror=()=>status.textContent=texts.error;
  worker.onmessage=({data:m})=>{
   if(m.revision!==revision)return;
