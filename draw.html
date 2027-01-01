@@ -50,12 +50,18 @@
 <div id="push-info" data-zh="随机水平推力 · 躯干 · 160 ms">Random horizontal push · Torso · 160 ms</div></div>
 </section>
 <section class="output">
-<h2><i></i><span data-zh="G1 实测右腕轨迹">Measured right wrist</span><small id="clock"></small></h2>
-<div class="fit"><div class="scene"><canvas id="robot" width="1200" height="920"></canvas><canvas id="paths" width="1200" height="920"></canvas></div></div>
+<div class="wrist-bar">
+<span class="measured"><i></i><span data-zh="实测腕部轨迹">Measured wrist</span></span>
+<small id="clock"></small></div>
+<div class="fit"><div class="scene"><canvas id="robot" width="1200" height="920"></canvas><canvas id="paths" width="1200" height="920"></canvas>
+<div class="mode" role="group" id="hands" aria-label="Drawing hand">
+<button id="right" aria-pressed="true" data-zh="右手">Right</button>
+<button id="left" aria-pressed="false" data-zh="左手">Left</button>
+</div></div></div>
 <div id="recovery" hidden role="status"><div><strong data-zh="哎呀，扶我起来好不好？( •́ ᴗ •̀ )">Oops! A little help getting up? ( •́ ᴗ •̀ )</strong><br><span data-zh="支持自主恢复的模型将在后续版本上线。">A model with autonomous recovery is coming in a future release.</span></div><button id="stand" data-zh="扶我起来">Help me up</button></div>
 <div class="readout"><span id="status" role="status"></span><span id="error"></span></div>
 </section>
 </div>
 <footer><strong data-zh="试用模型 · fix62">Trial model · fix62</strong>
-<span data-zh="浏览器内运行 MuJoCo 与 Gungnir。仿真基座位置用于转换目标，虚线为输入，金线为右腕实测投影。上方问候语录像使用 fix81。">MuJoCo and Gungnir run in your browser. Simulator base position is used to convert targets. Dashes show the input, gold shows measured wrist motion in front view. The greeting films use fix81.</span></footer>
+<span data-zh="浏览器内运行 MuJoCo 与 Gungnir。仿真基座位置用于转换目标，虚线为输入，金线为所选手腕实测投影。上方问候语录像使用 fix81。">MuJoCo and Gungnir run in your browser. Simulator base position is used to convert targets. Dashes show the input, gold shows measured wrist motion in front view. The greeting films use fix81.</span></footer>
 </main></body></html>

@@ -76,14 +76,31 @@
  const texts={
   landing:tr('Landing','落地中'),air:tr('Airborne','腾空中'),push:tr('Pushing','正在施力'),recovery:tr('Recovering balance','恢复平衡中'),
   loading:tr('Loading MuJoCo and policy…','正在加载 MuJoCo 与策略…'),
+  switching:tr('Switching hands…','正在换手…'),
   ready:tr('Ready','准备就绪'),moving:tr('Moving to stroke','正在移至起笔点'),
   writing:tr('Following your path','正在跟随轨迹'),done:tr('Stroke complete','笔画完成'),
   fall:tr('Lost balance. Select Reset.','失去平衡，请点击复位。'),
   error:tr('Could not start simulation. Reload to retry.','仿真出错，请刷新重试。')
  };
  let live=true,strokes=[],pointer=null,revision=0,actual=[],state=null,frame=0,worker,render;
+ let penLift=false,segment=-1;
  let distance=0,samples=0,failed=false;
- const target=([u,v,k])=>[-1.18+2*u,1.34-v,k];
+ let hand='right';
+ let boardCenter=-.18;
+ const origin=()=>boardCenter;
+ const target=([u,v,k])=>[origin()-1+2*u,1.34-v,k];
+ $('#hands').setAttribute('aria-label',tr('Drawing hand','绘图用手'));
+ for(const side of ['right','left']){
+  $('#'+side).onclick=()=>{
+   if(hand===side||!worker)return;
+   hand=side;
+   if(!strokes.length)boardCenter=side==='right'?-.18:.18;
+   $('#right').setAttribute('aria-pressed',hand==='right');
+   $('#left').setAttribute('aria-pressed',hand==='left');
+   $('label[for="payload"]').textContent=hand==='left'?tr('Left wrist payload','左腕负重'):tr('Right wrist payload','右腕负重');
+   worker.postMessage({type:'hand',hand,revision});
+  };
+ }
  let scale=510,center=-.18,peak=0,baseZ=0;
  const project=(y,z)=>[600+scale*(y-center),873.1-scale*(z-baseZ)];
  function refresh(){
@@ -141,7 +158,7 @@
    const fit=Math.min(510,Math.max(225,780/top),1060/(right-left));
    scale=Math.min(fit,scale*1.05);
    baseZ=Math.max(0,top-780/scale);
-   const preferred=center+((Math.abs(state.pose[1])>1.1||baseZ>0?state.pose[1]:-.18)-center)*.35;
+   const preferred=center+((Math.abs(state.pose[1])>1.1||baseZ>0?state.pose[1]:origin())-center)*.35;
    $('#robot').parentElement.classList.toggle('flying',baseZ>0);
    center=Math.max(right-600/scale,Math.min(left+600/scale,preferred));
   }
@@ -156,9 +173,15 @@
   if(!state)return;
 
   // Place the decorative palm sphere at the simulated wrist joint.
-  pose.parts[34].x=state.wrist;
-  render(pose,[0,1,0,0,0,-1,1,0,0],[state.pose[0],center,baseZ+413.1/scale],scale,0);
-  toastDot(ink,...project(state.wrist[1],state.wrist[2]),12);
+  pose.parts[26].x=state.wrists[1];
+  pose.parts[34].x=state.wrists[0];
+  render(pose,[0,1,0,0,0,-1,1,0,0],[state.pose[0],center,baseZ+413.1/scale],scale,state.leftShare>0&&state.leftShare<1?2:state.hand==='left'?1:0);
+  ink.save();
+  state.wrists.forEach((w,i)=>{
+   ink.globalAlpha=i?state.leftShare:1-state.leftShare;
+   toastDot(ink,...project(w[1],w[2]),12);
+  });
+  ink.restore();
   if(state.payload){
    const [x,y]=project(state.wrist[1],state.wrist[2]);
    const cx=Math.max(82,Math.min(1118,x+(x<600?-113:113))),cy=Math.max(38,y-68);
@@ -176,8 +199,9 @@
  function reset(){
   recovery.hidden=true;liftoff.disabled=push.disabled=true;push.classList.remove('active');info.textContent=defaultInfo;
   if(state)state.effect=null;
-  actual=[];scale=510;center=-.18;peak=0;updateForce();samples=distance=0;failed=false;
-  worker.postMessage({type:'reset',revision:++revision});redraw();
+  boardCenter=hand==='right'?-.18:.18;
+  penLift=false;segment=-1;actual=[];scale=510;center=origin();peak=0;updateForce();samples=distance=0;failed=false;
+  worker.postMessage({type:'reset',hand,revision:++revision});redraw();
  }
  function send(points){worker.postMessage({type:'points',points:points.map(target),revision})}
  function replay(){reset();send(strokes.flat())}
@@ -251,8 +275,12 @@
   }else if(m.status==='ready')updateForce();
   if(m.status==='error'){failed=true;recovery.hidden=false;console.error(m.message);return}
   if(m.status==='fall'){failed=true;recovery.hidden=false;state=m;redraw();return}
+  if(m.changing)penLift=true;
   if(m.ink>=0){
-   (actual[m.ink]??=[]).push([m.wrist[1],m.wrist[2]]);
+   // Never draw a shortcut between the outgoing and incoming wrists.
+   if(segment!==m.ink||penLift)actual.push([]);
+   segment=m.ink;penLift=false;
+   actual.at(-1).push([m.wrist[1],m.wrist[2]]);
    distance+=Math.hypot(...m.wrist.map((x,i)=>x-m.goal[i]));samples++;
   }
   state=m;redraw();

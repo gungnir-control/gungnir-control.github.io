@@ -63,6 +63,11 @@ html:lang(zh) #notice-title{font:600 clamp(20px,4.4vw,27px)/1.5 "Microsoft YaHei
 #recovery:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff3ef;color:#84251f;border-radius:12px;padding:12px 14px;font-size:14px;margin-top:8px}
 #stand{color:white;background:#972222;border:none}
 
+.wrist-bar,.measured{display:flex;align-items:center;gap:8px;font-size:13px}
+.wrist-bar{margin-bottom:5px;flex-wrap:wrap}
+#clock{margin-left:auto;color:#667175;font-size:12px;font-variant-numeric:tabular-nums}
+.measured i{background:#bc7611}
+@media(max-width:740px) and (orientation:portrait){.stage .output .fit{order:-1}.wrist-bar{margin:4px 0 0}}
 /* Size the two canvases independently without stretching their coordinates. */
 main{height:100vh;height:100dvh;display:flex;flex-direction:column;padding:clamp(10px,2vh,24px) clamp(12px,2vw,32px)}
 h1{font-size:clamp(25px,4.5vh,42px);margin:2px 0 0}
@@ -138,3 +143,27 @@ h1{font-size:clamp(25px,4.5vh,42px);margin:2px 0 0}
  .payload-tools{border:0}
  #forces .payload-tools{margin-bottom:4px;padding-bottom:4px}
 }
+
+/* Keep the hand switch anchored to the rendered scene. */
+#hands{
+ position:absolute;top:clamp(6px,2cqw,14px);left:clamp(6px,2cqw,14px);
+ display:grid;grid-template-columns:1fr 1fr;isolation:isolate;
+ padding:3px;background:#f5faf9f5;border:1px solid #c6dedb;
+ box-shadow:0 2px 8px #103f3810;touch-action:manipulation
+}
+#hands::before{
+ content:"";position:absolute;inset:3px auto 3px 3px;width:calc(50% - 3px);
+ background:#116d69;border-radius:inherit;box-shadow:0 1px 4px #14494226;
+ transition:transform 290ms cubic-bezier(.22,.85,.28,1)
+}
+#hands:has(#left[aria-pressed=true])::before{transform:translateX(100%)}
+#hands button{
+ position:relative;padding:0 10px;min-width:50px;min-height:30px;
+ background:transparent;font-size:13px;color:#276760;font-weight:600;
+ transition:color 150ms ease,transform 120ms ease
+}
+#hands button[aria-pressed=true]{color:white}
+#hands button:active{transform:scale(.94)}
+#hands button:focus-visible{outline:2px solid #ae6c14;outline-offset:2px}
+@media(pointer:coarse){#hands button{min-height:35px}}
+@media(prefers-reduced-motion:reduce){#hands::before,#hands button{transition:none}}
